@@ -48,6 +48,10 @@ services:
       - --update=equipment_inspection
       - --test-tags=/equipment_inspection,-hoot
       - --stop-after-init
+    # Nothing waits for this container. A health check that arrives while Odoo shuts down fills the
+    # test output with "cursor already closed" errors.
+    healthcheck:
+      disable: true
 
 volumes:
   db:
