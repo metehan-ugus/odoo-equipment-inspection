@@ -6,7 +6,7 @@ from odoo import api, fields, models
 class MaintenanceEquipment(models.Model):
     _inherit = 'maintenance.equipment'
 
-    inspection_ids = fields.One2many('equipment.inspection', 'equipment_id')
+    inspection_ids = fields.One2many('equipment.inspection', 'equipment_id', string='Inspections')
     inspection_count = fields.Integer(compute='_compute_inspection_count')
     inspection_interval = fields.Integer(string='Inspection Interval (days)')
     # Stored so that equipment can be searched and sorted by these dates.
