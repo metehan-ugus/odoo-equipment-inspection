@@ -6,21 +6,21 @@ from odoo.tests.common import TransactionCase
 
 
 class TestEquipmentInspection(TransactionCase):
-
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.equipment = cls.env['maintenance.equipment'].create({
-            'name': 'Forklift',
-            'inspection_interval': 30,
-        })
+        cls.equipment = cls.env['maintenance.equipment'].create(
+            {'name': 'Forklift', 'inspection_interval': 30}
+        )
 
     def _inspect(self, result, day, equipment=None):
-        return self.env['equipment.inspection'].create({
-            'equipment_id': (equipment or self.equipment).id,
-            'date': day,
-            'result': result,
-        })
+        return self.env['equipment.inspection'].create(
+            {
+                'equipment_id': (equipment or self.equipment).id,
+                'date': day,
+                'result': result,
+            }
+        )
 
     def test_next_date_follows_the_last_done_inspection(self):
         self._inspect('passed', date(2026, 1, 10))
@@ -30,8 +30,12 @@ class TestEquipmentInspection(TransactionCase):
         self.assertEqual(self.equipment.last_inspection_date, date(2026, 3, 1))
         self.assertEqual(self.equipment.next_inspection_date, date(2026, 3, 31))
         self.assertEqual(self.equipment.inspection_count, 3)
-        self.assertIn(self.equipment, self.env['maintenance.equipment'].search(
-            [('next_inspection_date', '=', date(2026, 3, 31))]))
+        self.assertIn(
+            self.equipment,
+            self.env['maintenance.equipment'].search(
+                [('next_inspection_date', '=', date(2026, 3, 31))]
+            ),
+        )
 
     def test_next_date_follows_later_changes(self):
         inspection = self._inspect('todo', date(2026, 1, 10))
@@ -58,8 +62,10 @@ class TestEquipmentInspection(TransactionCase):
         inspection.action_create_request()
 
         self.assertEqual(inspection.request_id, request)
-        self.assertEqual(self.env['maintenance.request'].search(
-            [('equipment_id', '=', self.equipment.id)]), request)
+        self.assertEqual(
+            self.env['maintenance.request'].search([('equipment_id', '=', self.equipment.id)]),
+            request,
+        )
         self.assertEqual(request.maintenance_type, 'corrective')
         self.assertEqual(request.name, 'Failed inspection: Forklift (2026-01-10)')
 
@@ -72,9 +78,11 @@ class TestEquipmentInspection(TransactionCase):
 
     def test_employee_can_inspect_and_request(self):
         user = new_test_user(self.env, login='inspector', groups='base.group_user')
-        inspection = self.env['equipment.inspection'].with_user(user).create({
-            'equipment_id': self.equipment.id,
-        })
+        inspection = (
+            self.env['equipment.inspection']
+            .with_user(user)
+            .create({'equipment_id': self.equipment.id})
+        )
         self.assertEqual(inspection.inspector_id, user)
         self.assertEqual(inspection.result, 'todo')
 

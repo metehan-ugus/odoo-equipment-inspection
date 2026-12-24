@@ -12,7 +12,8 @@ class MaintenanceEquipment(models.Model):
     # Stored so that equipment can be searched and sorted by these dates.
     last_inspection_date = fields.Date(compute='_compute_last_inspection_date', store=True)
     next_inspection_date = fields.Date(
-        string='Next Inspection Due', compute='_compute_next_inspection_date', store=True)
+        string='Next Inspection Due', compute='_compute_next_inspection_date', store=True
+    )
 
     @api.depends('inspection_ids')
     def _compute_inspection_count(self):
@@ -31,4 +32,5 @@ class MaintenanceEquipment(models.Model):
             last = equipment.last_inspection_date
             interval = equipment.inspection_interval
             equipment.next_inspection_date = (
-                last + timedelta(days=interval) if last and interval > 0 else False)
+                last + timedelta(days=interval) if last and interval > 0 else False
+            )

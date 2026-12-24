@@ -1,2 +1,1 @@
-from . import equipment_inspection
-from . import maintenance_equipment
+from . import equipment_inspection, maintenance_equipment

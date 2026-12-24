@@ -1,0 +1,26 @@
+# Tool settings only; the Odoo module itself is described in equipment_inspection/__manifest__.py.
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "C4", "SIM"]
+per-file-ignores = { "__init__.py" = ["F401"], "__manifest__.py" = ["B018"] }
+
+[tool.ruff.lint.isort]
+section-order = ["future", "standard-library", "third-party", "odoo", "first-party", "local-folder"]
+sections = { odoo = ["odoo"] }
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.pylint.main]
+load-plugins = ["pylint_odoo"]
+valid-odoo-versions = ["20.0"]
+manifest-required-authors = ["Metehan Uğuş"]
+disable = ["all"]
+enable = ["odoolint"]
+
+[tool.pylint."messages control"]
+# The README is at the root of the repo, not inside the module.
+disable = ["missing-readme"]
