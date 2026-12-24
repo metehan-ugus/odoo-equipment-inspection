@@ -1,0 +1,53 @@
+# Odoo 20 Community with this module and demo data, for trying it out on your own machine.
+name: odoo-equipment-inspection
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo # not published; only the containers below can reach it
+      POSTGRES_DB: postgres
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odoo -d postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  odoo: &odoo
+    image: odoo:20.0-20261215
+    # The first start creates the database and installs the module; later starts reuse it.
+    command: ["odoo", "--database=demo", "--no-database-list", "--init=equipment_inspection", "--with-demo"]
+    ports:
+      - "127.0.0.1:8070:8069"
+    volumes:
+      - files:/var/lib/odoo
+      - ./equipment_inspection:/mnt/extra-addons/equipment_inspection:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8069/web/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  # docker compose run --rm test
+  test:
+    <<: *odoo
+    profiles: [test]
+    # Installs the module on the first run and updates it afterwards; the tests run in both cases.
+    # The module has no JavaScript, so Odoo's own browser test suites (/web) are left out.
+    command:
+      - odoo
+      - --database=test
+      - --init=equipment_inspection
+      - --update=equipment_inspection
+      - --test-tags=/equipment_inspection,-/web
+      - --stop-after-init
+
+volumes:
+  db:
+  files:

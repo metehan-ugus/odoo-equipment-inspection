@@ -1,0 +1,89 @@
+from datetime import date
+
+from odoo.exceptions import UserError
+from odoo.tests import new_test_user
+from odoo.tests.common import TransactionCase
+
+
+class TestEquipmentInspection(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.equipment = cls.env['maintenance.equipment'].create({
+            'name': 'Forklift',
+            'inspection_interval': 30,
+        })
+
+    def _inspect(self, result, day, equipment=None):
+        return self.env['equipment.inspection'].create({
+            'equipment_id': (equipment or self.equipment).id,
+            'date': day,
+            'result': result,
+        })
+
+    def test_next_date_follows_the_last_done_inspection(self):
+        self._inspect('passed', date(2026, 1, 10))
+        self._inspect('failed', date(2026, 3, 1))
+        self._inspect('todo', date(2026, 5, 1))
+
+        self.assertEqual(self.equipment.last_inspection_date, date(2026, 3, 1))
+        self.assertEqual(self.equipment.next_inspection_date, date(2026, 3, 31))
+        self.assertEqual(self.equipment.inspection_count, 3)
+        self.assertIn(self.equipment, self.env['maintenance.equipment'].search(
+            [('next_inspection_date', '=', date(2026, 3, 31))]))
+
+    def test_next_date_follows_later_changes(self):
+        inspection = self._inspect('todo', date(2026, 1, 10))
+        self.assertFalse(self.equipment.next_inspection_date)
+
+        inspection.result = 'passed'
+        self.assertEqual(self.equipment.next_inspection_date, date(2026, 2, 9))
+
+        self.equipment.inspection_interval = 10
+        self.assertEqual(self.equipment.next_inspection_date, date(2026, 1, 20))
+
+    def test_no_next_date_without_an_interval(self):
+        self.equipment.inspection_interval = 0
+        self._inspect('passed', date(2026, 1, 10))
+
+        self.assertEqual(self.equipment.last_inspection_date, date(2026, 1, 10))
+        self.assertFalse(self.equipment.next_inspection_date)
+
+    def test_request_is_created_once_and_linked(self):
+        inspection = self._inspect('failed', date(2026, 1, 10))
+
+        inspection.action_create_request()
+        request = inspection.request_id
+        inspection.action_create_request()
+
+        self.assertEqual(inspection.request_id, request)
+        self.assertEqual(self.env['maintenance.request'].search(
+            [('equipment_id', '=', self.equipment.id)]), request)
+        self.assertEqual(request.maintenance_type, 'corrective')
+        self.assertEqual(request.name, 'Failed inspection: Forklift (2026-01-10)')
+
+    def test_no_request_unless_failed(self):
+        for result in ('todo', 'passed'):
+            inspection = self._inspect(result, date(2026, 1, 10))
+            with self.assertRaisesRegex(UserError, 'failed inspection'):
+                inspection.action_create_request()
+            self.assertFalse(inspection.request_id)
+
+    def test_employee_can_inspect_and_request(self):
+        user = new_test_user(self.env, login='inspector', groups='base.group_user')
+        inspection = self.env['equipment.inspection'].with_user(user).create({
+            'equipment_id': self.equipment.id,
+        })
+        self.assertEqual(inspection.inspector_id, user)
+        self.assertEqual(inspection.result, 'todo')
+
+        inspection.result = 'failed'
+        inspection.action_create_request()
+
+        self.assertEqual(inspection.request_id.owner_user_id, user)
+
+    def test_unsaved_inspection_has_a_readable_name(self):
+        inspection = self.env['equipment.inspection'].new({})
+
+        self.assertEqual(inspection.display_name, 'New Inspection')

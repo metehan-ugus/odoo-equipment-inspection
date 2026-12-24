@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_equipment_view_form" model="ir.ui.view">
+        <field name="name">equipment.form.inspection</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="%(equipment_inspection_action_from_equipment)d" type="action"
+                    class="oe_stat_button" icon="fact_check">
+                    <field string="Inspections" name="inspection_count" widget="statinfo"/>
+                </button>
+            </div>
+            <group name="statistics" position="after">
+                <group name="inspection" string="Inspection">
+                    <field name="inspection_interval"/>
+                    <field name="last_inspection_date"/>
+                    <field name="next_inspection_date"/>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

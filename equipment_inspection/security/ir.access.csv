@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_equipment_inspection_user,Employees record inspections,equipment.inspection,base.group_user,cru,
+access_equipment_inspection_manager,Equipment managers manage inspections,equipment.inspection,maintenance.group_equipment_manager,crud,
+equipment_inspection_comp_rule,Equipment Inspection Multi-company rule,equipment.inspection,,crud,"[('company_id', 'in', company_ids + [False])]"
