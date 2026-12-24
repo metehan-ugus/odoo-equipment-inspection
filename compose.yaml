@@ -39,13 +39,14 @@ services:
     <<: *odoo
     profiles: [test]
     # Installs the module on the first run and updates it afterwards; the tests run in both cases.
-    # The module has no JavaScript, so Odoo's own browser test suites (/web) are left out.
+    # The module has no JavaScript, so Odoo's browser test suites (tagged "hoot") are left out.
+    # Remove "-hoot" when it gets some.
     command:
       - odoo
       - --database=test
       - --init=equipment_inspection
       - --update=equipment_inspection
-      - --test-tags=/equipment_inspection,-/web
+      - --test-tags=/equipment_inspection,-hoot
       - --stop-after-init
 
 volumes:
