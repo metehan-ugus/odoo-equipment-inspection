@@ -3,7 +3,7 @@
 ## 1.0
 
 - [x] Inspections with a result, and the next date on equipment
-- [x] One corrective request per failed inspection
+- [x] One corrective request per failed inspection, with the inspection notes in it
 - [x] Negative intervals are refused
 - [x] Turkish translation
 - [x] Demo with one command, README with screenshots

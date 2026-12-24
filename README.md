@@ -7,7 +7,7 @@ Out of the box, Maintenance knows your equipment and your repair requests. It ha
 - **Inspections** with a date, an inspector, a result (to do, passed or failed) and notes.
 - **The next date** on each piece of equipment, worked out from its last finished inspection and an interval in days.
 - **An "Inspection Overdue" filter** on the equipment list, for what should have been checked by now.
-- **A corrective maintenance request** from a failed inspection, in one click. An inspection opens one request at most, and the two stay linked.
+- **A corrective maintenance request** from a failed inspection, in one click. The request starts with the inspection notes. An inspection opens one request at most, and the two stay linked.
 
 It works with Odoo 20 Community and depends only on the Maintenance app. The interface is in English and Turkish.
 
@@ -47,6 +47,7 @@ To use the module in your own Odoo 20, copy the `equipment_inspection` folder in
 A few rules worth knowing:
 
 - Passed and failed inspections both count as done. An inspection that is still "To Do" does not move the next date.
+- The notes are copied when the request is created. Later changes to the notes do not reach the request, so they cannot overwrite what the technician wrote there.
 - An interval of 0 means no periodic inspection. Negative intervals are refused.
 - Equipment is overdue from the day after its next date. Equipment that has an interval but was never inspected is overdue too, so it does not go unnoticed.
 - Every employee can record inspections. Only equipment managers can delete them. With several companies, people see the inspections of the companies they are working in, plus those of equipment without a company.

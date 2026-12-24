@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import plaintext2html
 
 
 class EquipmentInspection(models.Model):
@@ -50,6 +51,7 @@ class EquipmentInspection(models.Model):
                     'equipment_id': self.equipment_id.id,
                     'company_id': self.equipment_id.company_id.id or self.env.company.id,
                     'maintenance_type': 'corrective',
+                    'description': plaintext2html(self.notes) if self.notes else False,
                 }
             )
         return {

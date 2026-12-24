@@ -109,6 +109,20 @@ class TestEquipmentInspection(TransactionCase):
         self.assertEqual(request.maintenance_type, 'corrective')
         self.assertEqual(request.name, 'Failed inspection: Forklift (2026-01-10)')
 
+    def test_request_carries_the_notes(self):
+        inspection = self._inspect('failed', date(2026, 1, 10))
+        inspection.notes = 'The left fork is bent.\nPressure < 5 bar.'
+        without_notes = self._inspect('failed', date(2026, 1, 11))
+
+        inspection.action_create_request()
+        without_notes.action_create_request()
+
+        self.assertEqual(
+            inspection.request_id.description,
+            '<p>The left fork is bent.<br>Pressure &lt; 5 bar.</p>',
+        )
+        self.assertFalse(without_notes.request_id.description)
+
     def test_no_request_unless_failed(self):
         for result in ('todo', 'passed'):
             inspection = self._inspect(result, date(2026, 1, 10))
