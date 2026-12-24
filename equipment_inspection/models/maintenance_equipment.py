@@ -15,6 +15,11 @@ class MaintenanceEquipment(models.Model):
         string='Next Inspection Due', compute='_compute_next_inspection_date', store=True
     )
 
+    _inspection_interval_not_negative = models.Constraint(
+        'CHECK(inspection_interval >= 0)',
+        'The inspection interval cannot be negative. Leave it at 0 for no periodic inspection.',
+    )
+
     @api.depends('inspection_ids')
     def _compute_inspection_count(self):
         for equipment in self:

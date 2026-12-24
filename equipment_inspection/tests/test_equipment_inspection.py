@@ -1,8 +1,11 @@
 from datetime import date
 
+from psycopg2 import IntegrityError
+
 from odoo.exceptions import UserError
 from odoo.tests import new_test_user
 from odoo.tests.common import TransactionCase
+from odoo.tools import mute_logger
 
 
 class TestEquipmentInspection(TransactionCase):
@@ -53,6 +56,14 @@ class TestEquipmentInspection(TransactionCase):
 
         self.assertEqual(self.equipment.last_inspection_date, date(2026, 1, 10))
         self.assertFalse(self.equipment.next_inspection_date)
+
+    def test_interval_cannot_be_negative(self):
+        with (
+            mute_logger('odoo.sql_db'),
+            self.assertRaisesRegex(IntegrityError, 'inspection_interval_not_negative'),
+        ):
+            self.equipment.inspection_interval = -1
+            self.equipment.flush_recordset()
 
     def test_request_is_created_once_and_linked(self):
         inspection = self._inspect('failed', date(2026, 1, 10))
