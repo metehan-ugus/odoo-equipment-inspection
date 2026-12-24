@@ -100,6 +100,11 @@ msgid "Inspection Interval (days)"
 msgstr "Muayene Aralığı (gün)"
 
 #. module: equipment_inspection
+#: model_terms:ir.ui.view,arch_db:equipment_inspection.hr_equipment_view_search
+msgid "Inspection Overdue"
+msgstr "Muayenesi Gecikmiş"
+
+#. module: equipment_inspection
 #: model:ir.actions.act_window,name:equipment_inspection.equipment_inspection_action
 #: model:ir.actions.act_window,name:equipment_inspection.equipment_inspection_action_from_equipment
 #: model:ir.model.fields,field_description:equipment_inspection.field_maintenance_equipment__inspection_ids

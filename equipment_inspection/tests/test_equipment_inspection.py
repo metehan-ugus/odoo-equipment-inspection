@@ -1,9 +1,11 @@
+from ast import literal_eval
 from datetime import date
 
+from lxml import etree
 from psycopg2 import IntegrityError
 
 from odoo.exceptions import UserError
-from odoo.tests import new_test_user
+from odoo.tests import freeze_time, new_test_user
 from odoo.tests.common import TransactionCase
 from odoo.tools import mute_logger
 
@@ -24,6 +26,14 @@ class TestEquipmentInspection(TransactionCase):
                 'result': result,
             }
         )
+
+    def _overdue_equipment(self):
+        """Equipment found by the "Inspection Overdue" filter of the search view."""
+        equipment = self.env['maintenance.equipment']
+        arch = etree.fromstring(equipment.get_view(view_type='search')['arch'])
+        filters = arch.xpath("//filter[@name='inspection_overdue']")
+        self.assertTrue(filters, 'The search view has no "inspection_overdue" filter')
+        return equipment.search(literal_eval(filters[0].get('domain')))
 
     def test_next_date_follows_the_last_done_inspection(self):
         self._inspect('passed', date(2026, 1, 10))
@@ -56,6 +66,25 @@ class TestEquipmentInspection(TransactionCase):
 
         self.assertEqual(self.equipment.last_inspection_date, date(2026, 1, 10))
         self.assertFalse(self.equipment.next_inspection_date)
+
+    def test_overdue_filter(self):
+        equipment = self.env['maintenance.equipment']
+        late = equipment.create({'name': 'Late', 'inspection_interval': 30})
+        self._inspect('passed', date(2026, 5, 15), late)
+        due_today = equipment.create({'name': 'Due today', 'inspection_interval': 30})
+        self._inspect('passed', date(2026, 5, 16), due_today)
+        due_tomorrow = equipment.create({'name': 'Due tomorrow', 'inspection_interval': 30})
+        self._inspect('passed', date(2026, 5, 17), due_tomorrow)
+        no_interval = equipment.create({'name': 'No interval'})
+
+        with freeze_time('2026-06-15'):
+            overdue = self._overdue_equipment()
+
+        self.assertIn(late, overdue)
+        self.assertNotIn(due_today, overdue)
+        self.assertNotIn(due_tomorrow, overdue)
+        self.assertNotIn(no_interval, overdue)
+        self.assertIn(self.equipment, overdue, 'It has an interval but was never inspected')
 
     def test_interval_cannot_be_negative(self):
         with (

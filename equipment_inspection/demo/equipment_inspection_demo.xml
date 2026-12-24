@@ -4,6 +4,11 @@
         <field name="inspection_interval">90</field>
     </record>
 
+    <!-- Never inspected, so the "Inspection Overdue" filter finds it. -->
+    <record id="maintenance.equipment_computer9" model="maintenance.equipment">
+        <field name="inspection_interval">180</field>
+    </record>
+
     <record id="equipment_inspection_monitor" model="equipment.inspection">
         <field name="equipment_id" ref="maintenance.equipment_monitor1"/>
         <field name="date" eval="(DateTime.today() - relativedelta(days=30)).strftime('%Y-%m-%d')"/>

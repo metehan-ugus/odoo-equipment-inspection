@@ -20,4 +20,19 @@
             </group>
         </field>
     </record>
+
+    <record id="hr_equipment_view_search" model="ir.ui.view">
+        <field name="name">equipment.search.inspection</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="under_maintenance" position="after">
+                <separator/>
+                <!-- Equipment that was never inspected has no next date, so the interval is checked too. -->
+                <filter string="Inspection Overdue" name="inspection_overdue" domain="[
+                    '|', ('next_inspection_date', '&lt;', 'today'),
+                    '&amp;', ('inspection_interval', '&gt;', 0), ('last_inspection_date', '=', False)]"/>
+            </filter>
+        </field>
+    </record>
 </odoo>

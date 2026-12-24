@@ -7,11 +7,11 @@
 - [x] Negative intervals are refused
 - [x] Turkish translation
 - [x] Demo with one command, README with screenshots
-- [ ] Filter for overdue equipment
+- [x] Filter for overdue equipment
 
-The filter is done when:
+What the filter had to do:
 
-- Maintenance > Equipment has an "Inspection Overdue" filter.
-- It finds equipment whose next inspection date is before today, and leaves out equipment that is due today or later.
-- It is decided and tested what happens to equipment that has an interval but was never inspected. It has no next date, so a filter on the date alone misses it.
-- The label is translated into Turkish.
+- Add "Inspection Overdue" to the filters of Maintenance > Equipment.
+- Find equipment whose next inspection date is before today, and leave out equipment that is due today or later.
+- Find equipment that has an interval but was never inspected. It has no next date, so a filter on the date alone would miss it. The price is that new equipment is listed until its first inspection.
+- Have a Turkish label.
