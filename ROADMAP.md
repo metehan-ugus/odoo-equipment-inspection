@@ -1,6 +1,6 @@
 # Roadmap
 
-## 1.0
+## 1.0 (released on 2026-12-24)
 
 - [x] Inspections with a result, and the next date on equipment
 - [x] One corrective request per failed inspection, with the inspection notes in it

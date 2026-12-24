@@ -77,6 +77,8 @@ docker compose run --rm odoo odoo --database=demo --update=equipment_inspection 
 docker compose restart odoo
 ```
 
+The changes in each version are in the [changelog](CHANGELOG.md).
+
 ## License
 
 [LGPL-3](LICENSE), the same license as Odoo Community.
