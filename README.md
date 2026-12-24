@@ -1,0 +1,79 @@
+# Equipment Inspection for Odoo 20
+
+An Odoo module that adds periodic inspections to the Maintenance app.
+
+Out of the box, Maintenance knows your equipment and your repair requests. It has no place to write down that someone checked the forklift on 10 January, what they found, and when the next check is due. This module adds that.
+
+- **Inspections** with a date, an inspector, a result (to do, passed or failed) and notes.
+- **The next date** on each piece of equipment, worked out from its last finished inspection and an interval in days.
+- **A corrective maintenance request** from a failed inspection, in one click. An inspection opens one request at most, and the two stay linked.
+
+It works with Odoo 20 Community and depends only on the Maintenance app. The interface is in English and Turkish.
+
+![Equipment form with the inspection interval, the last inspection and the next due date](docs/images/equipment.png)
+
+![Failed inspection with the Create Request button](docs/images/failed-inspection.png)
+
+![List of inspections, with the failed one in red and linked to its maintenance request](docs/images/inspections.png)
+
+## Try it
+
+You need Docker.
+
+```
+docker compose up -d --wait
+```
+
+Then open http://127.0.0.1:8070, sign in as `admin` with the password `admin`, and go to Maintenance > Inspections. The first start creates a database with demo data. Odoo is only reachable from your own machine.
+
+- Stop it: `docker compose stop`
+- Remove it together with its data: `docker compose down --volumes`
+
+To use the module in your own Odoo 20, copy the `equipment_inspection` folder into your addons path and install "Equipment Inspection" from the Apps menu.
+
+## How it works
+
+| File | What it does |
+|---|---|
+| `models/equipment_inspection.py` | The inspection record, and the button that opens a maintenance request |
+| `models/maintenance_equipment.py` | Adds the interval, the last date and the next date to equipment |
+| `views/` | The inspection list and form, the menu, and the additions to the equipment form |
+| `security/ir.access.csv` | Who may do what (see below) |
+| `demo/` | The two inspections you see after the first start |
+| `i18n/` | The Turkish translation and its template |
+| `tests/` | The tests |
+
+A few rules worth knowing:
+
+- Passed and failed inspections both count as done. An inspection that is still "To Do" does not move the next date.
+- An interval of 0 means no periodic inspection. Negative intervals are refused.
+- Every employee can record inspections. Only equipment managers can delete them. With several companies, people see the inspections of the companies they are working in, plus those of equipment without a company.
+
+Not there yet: a filter for overdue equipment. It is next in the [roadmap](ROADMAP.md).
+
+## Development
+
+Run the tests in their own database:
+
+```
+docker compose run --rm test
+```
+
+Check the code, with [uv](https://docs.astral.sh/uv/) installed:
+
+```
+uvx ruff@0.17.8 check .
+uvx ruff@0.17.8 format --check .
+uvx --with pylint-odoo==10.1.0 pylint@4.2.1 equipment_inspection
+```
+
+See a change in the running demo:
+
+```
+docker compose run --rm odoo odoo --database=demo --update=equipment_inspection --stop-after-init
+docker compose restart odoo
+```
+
+## License
+
+[LGPL-3](LICENSE), the same license as Odoo Community.
