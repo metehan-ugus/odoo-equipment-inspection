@@ -2,12 +2,14 @@
 
 An Odoo module that adds periodic inspections to the Maintenance app.
 
-Out of the box, Maintenance knows your equipment and your repair requests. It has no place to write down that someone checked the forklift on 10 January, what they found, and when the next check is due. This module adds that.
+Out of the box, Maintenance knows your equipment and your maintenance requests, and a preventive request can repeat every few days, weeks or months. That plans the work. It does not record whether the forklift passed its check on 10 January, and the forklift itself does not show when it was last checked or when the next check is due. This module adds that.
 
 - **Inspections** with a date, an inspector, a result (to do, passed or failed) and notes.
 - **The next date** on each piece of equipment, worked out from its last finished inspection and an interval in days.
 - **An "Inspection Overdue" filter** on the equipment list, for what should have been checked by now.
 - **A corrective maintenance request** from a failed inspection, in one click. The request starts with the inspection notes. An inspection opens one request at most, and the two stay linked.
+
+Use a recurring request for planned work such as an oil change, and an inspection for a check that ends in a result.
 
 It works with Odoo 20 Community and depends only on the Maintenance app. The interface is in English and Turkish.
 
